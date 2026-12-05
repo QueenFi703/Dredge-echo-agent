@@ -84,6 +84,17 @@ with gr.Blocks(title="Dredge Echo") as demo:
         "Current, verifiable research through Tavily retrieval, a fast GLM Architect, "
         "NVIDIA Nemotron citation checking, and Kimi escalation for disputed claims."
     )
+    gr.HTML(
+        '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .75rem">'
+        '<a href="mailto:fi@dredgeoriongateway.com?subject=DREDGE%20Echo%20consultation" '
+        'style="display:inline-flex;align-items:center;min-height:44px;'
+        'padding:.4rem .85rem;border:1px solid var(--border-color-primary);'
+        'border-radius:var(--radius-md);color:var(--body-text-color);'
+        'background:var(--button-secondary-background-fill);'
+        'font-weight:600;text-decoration:underline;text-underline-offset:.2em">'
+        'Request a consultation</a>'
+        '<span>Ask about using Echo for your team’s research workflow.</span></div>'
+    )
     question = gr.Textbox(
         label="Research question",
         placeholder="Which current model is best suited to citation verification, and why?",
