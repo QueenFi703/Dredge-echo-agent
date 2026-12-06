@@ -51,7 +51,9 @@ def nebius_completion_budgets(model: str, configured: Optional[int]):
     if model in {"zai-org/GLM-5.3", "zai-org/GLM-5.3-Flash", "moonshotai/Kimi-K3"}:
         return (max(configured, 4096), max(configured * 2, 8192))
     if model.startswith("nvidia/NVIDIA-Nemotron-3-Nano"):
-        return (max(configured, 2048), max(configured * 2, 4096))
+        # Nemotron can consume the initial allocation on reasoning alone.
+        # Keep ordinary requests at the existing size; expand only the retry.
+        return (max(configured, 2048), max(configured * 2, 8192))
     return (configured, min(configured * 2, 8192))
 
 
