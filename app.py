@@ -9,6 +9,7 @@ import gradio as gr
 from bridge.demo import present_result
 from bridge.llm_adapter import LLMAdapter
 from bridge.research_agent import ResearchAgent
+from bridge.product_hunt import TOPICS, discover
 from bridge.search_adapter import TavilySearchAdapter
 from bridge.verification import NemotronVerifier
 
@@ -78,6 +79,14 @@ def run_research(question: str):
         return "The research pipeline is temporarily unavailable.", "", "", "Unavailable.", "{}", "{}"
 
 
+def run_discovery(topic: str):
+    try:
+        leads = discover(topic)
+        return leads, f"{len(leads)} public listings. These are leads, not verified claims."
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return [], "Product Hunt discovery is unavailable. The main research tool still works independently."
+
+
 with gr.Blocks(title="Dredge Echo") as demo:
     gr.Markdown(
         "# Dredge Echo\n"
@@ -113,6 +122,18 @@ with gr.Blocks(title="Dredge Echo") as demo:
     outputs = [answer, route_summary, sources, evidence_status, verification, trace]
     submit.click(run_research, inputs=question, outputs=outputs, concurrency_limit=2)
     question.submit(run_research, inputs=question, outputs=outputs, concurrency_limit=2)
+
+    with gr.Accordion("Market Discovery · Product Hunt", open=False):
+        gr.Markdown(
+            "Find public product listings. Search topics are predefined; no research question, "
+            "private documents, or account credentials are sent. A listing is not proof of traction."
+        )
+        discovery_topic = gr.Dropdown(choices=list(TOPICS), value=next(iter(TOPICS)), label="Public research topic")
+        discovery_button = gr.Button("Find Product Hunt listings")
+        discovery_status = gr.Markdown()
+        discovery_results = gr.JSON(label="Public discovery leads")
+        discovery_button.click(run_discovery, inputs=discovery_topic,
+                               outputs=[discovery_results, discovery_status], concurrency_limit=1)
 
 
 if __name__ == "__main__":
