@@ -240,7 +240,7 @@ class NebiusProviderLimitTests(unittest.TestCase):
         for model, expected in (("zai-org/GLM-5.3", [4096, 8192]),
                                 ("zai-org/GLM-5.3-Flash", [4096, 8192]),
                                 ("moonshotai/Kimi-K3", [4096, 8192]),
-                                ("nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B", [2048, 4096])):
+                                ("nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B", [2048, 8192])):
             with self.subTest(model=model):
                 self.requests.clear()
                 self.assertEqual(self._generate([(0, ("partial", "length")), (0, ("complete", "stop"))], model=model), "complete")
