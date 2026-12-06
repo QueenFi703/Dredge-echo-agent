@@ -121,7 +121,7 @@ class NebiusBackendTests(unittest.TestCase):
             nebius_completion_budgets(
                 "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B", 2048
             ),
-            (2048, 4096),
+            (2048, 8192),
         )
 
     def test_nebius_retries_a_length_truncated_completion_with_larger_budget(self):
@@ -139,6 +139,22 @@ class NebiusBackendTests(unittest.TestCase):
             [call["max_tokens"] for call in _SequenceOpenAI.clients[-1].calls],
             [800, 1600],
         )
+
+    def test_nemotron_retries_reasoning_only_response_with_room_for_final_json(self):
+        _SequenceOpenAI.responses = [(None, "length"), ('{"claims":[]}', "stop")]
+        fake_module = types.SimpleNamespace(OpenAI=_SequenceOpenAI)
+        with patch.dict(os.environ, {"NEBIUS_API_KEY": "test-key"}, clear=True), patch.dict(
+            sys.modules, {"openai": fake_module}
+        ):
+            result = LLMAdapter(
+                backend="nebius",
+                model="nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B",
+                max_tokens=2048,
+            ).generate("verify_material_claims")
+        self.assertEqual(result, '{"claims":[]}')
+        client = _SequenceOpenAI.clients[-1]
+        self.assertEqual([call["max_tokens"] for call in client.calls], [2048, 8192])
+        self.assertEqual(client.calls[0]["messages"], client.calls[1]["messages"])
 
     def test_nebius_rejects_repeated_truncated_completions(self):
         _SequenceOpenAI.responses = [("partial", "length"), ("still partial", "length")]
